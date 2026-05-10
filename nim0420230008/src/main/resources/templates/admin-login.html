@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center vh-100">
+    <div class="card shadow-sm border-0" style="width: 100%; max-width: 400px;">
+        <div class="card-header text-white text-center py-4" style="background-color: #1a4b77;">
+            <h4 class="mb-1 fw-bold">Admin Panel</h4>
+            <p class="mb-0 small">Registrasi Mahasiswa Baru</p>
+        </div>
+        <div class="card-body p-4">
+            <div th:if="${param.error}" class="alert alert-danger py-2 small text-center">
+                Username atau password salah!
+            </div>
+            <form th:action="@{/admin/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <input type="text" class="form-control" name="username" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+                <button type="submit" class="btn text-white w-100 fw-bold" style="background-color: #1a4b77;">Login</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

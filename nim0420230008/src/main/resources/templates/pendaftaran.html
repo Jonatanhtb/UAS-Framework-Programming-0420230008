@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pendaftaran Mahasiswa Baru</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5 mb-5" style="max-width: 800px;">
+        <div class="card shadow-sm border-0">
+            <div class="card-header text-white text-center py-3" style="background-color: #1a4b77;">
+                <h3 class="mb-1">Pendaftaran Mahasiswa Baru</h3>
+                <p class="mb-0 small">Tahun Akademik: 2026/2027</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form id="formDaftar" th:action="@{/daftar}" th:object="${calonMahasiswa}" method="post">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nama Lengkap *</label>
+                        <input type="text" class="form-control bg-light" th:field="*{namaLengkap}" placeholder="Contoh: Muhammad Rizki" required minlength="4">
+                        <small class="text-danger" th:if="${#fields.hasErrors('namaLengkap')}" th:errors="*{namaLengkap}"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">NIM (Nomor Induk Mahasiswa) *</label>
+                        <input type="text" class="form-control bg-light" th:field="*{nim}" placeholder="10 digit angka, contoh: 2024000001" required pattern="^[0-9]{10}$">
+                        <small class="text-danger" th:if="${#fields.hasErrors('nim')}" th:errors="*{nim}"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Alamat Email *</label>
+                        <input type="email" class="form-control bg-light" th:field="*{email}" placeholder="contoh: nama@domain.com" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nomor Telepon / WhatsApp *</label>
+                        <input type="text" class="form-control bg-light" th:field="*{noTelepon}" placeholder="081234567890 (10-13 digit)" required pattern="^(08|62)[0-9]{8,11}$">
+                        <small class="text-danger" th:if="${#fields.hasErrors('noTelepon')}" th:errors="*{noTelepon}"></small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Tanggal Lahir *</label>
+                            <input type="date" class="form-control bg-light" th:field="*{tanggalLahir}" required>
+                            <small class="text-danger" th:if="${#fields.hasErrors('tanggalLahir')}" th:errors="*{tanggalLahir}"></small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Program Studi *</label>
+                            <select class="form-select bg-light" th:field="*{programStudi}" required>
+                                <option value="">Pilih Program Studi</option>
+                                <option value="Teknik Informatika">Teknik Informatika</option>
+                                <option value="Sistem Informasi">Sistem Informasi</option>
+                                <option value="Manajemen">Manajemen</option>
+                                <option value="Akuntansi">Akuntansi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Provinsi Asal *</label>
+                        <select class="form-select bg-light" th:field="*{provinsi}" id="dropdownProvinsi" required>
+                            <option value="">Memuat data provinsi...</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Alamat Lengkap *</label>
+                        <textarea class="form-control bg-light" th:field="*{alamat}" rows="3" placeholder="Isi dengan alamat lengkap..." required minlength="15"></textarea>
+                    </div>
+
+                    <div class="mb-4 bg-white p-3 border rounded">
+                        <label class="form-label fw-semibold">Kode Keamanan (Captcha) *</label>
+                        <div class="d-flex align-items-center mb-2">
+                            <div id="captchaText" class="border p-2 me-3 fw-bold fs-4 text-center bg-light" style="letter-spacing: 4px; width: 150px;"></div>
+                            <button type="button" class="btn btn-sm btn-info text-white" onclick="generateCaptcha()">Refresh Captcha</button>
+                        </div>
+                        <input type="text" class="form-control" id="inputCaptcha" placeholder="Masukkan kode captcha di atas" required>
+                    </div>
+
+                    <button type="submit" class="btn text-white w-100 py-2 fw-bold" id="btnSubmit" style="background-color: #6a8caf;" disabled>Daftar Sekarang</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Open API
+        fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json')
+            .then(res => res.json())
+            .then(data => {
+                let dropdown = document.getElementById('dropdownProvinsi');
+                dropdown.innerHTML = '<option value="">Pilih Provinsi</option>';
+                data.forEach(p => dropdown.innerHTML += `<option value="${p.name}">${p.name}</option>`);
+            });
+
+        // Captcha
+        let currentCaptcha = "";
+        function generateCaptcha() {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            currentCaptcha = "";
+            for (let i = 0; i < 6; i++) currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            document.getElementById("captchaText").innerText = currentCaptcha;
+            checkFormValidity();
+        }
+
+        function checkFormValidity() {
+            const form = document.getElementById("formDaftar");
+            const inputCaptcha = document.getElementById("inputCaptcha").value.toUpperCase();
+            const btnSubmit = document.getElementById("btnSubmit");
+            if (form.checkValidity() && inputCaptcha === currentCaptcha) {
+                btnSubmit.disabled = false;
+                btnSubmit.style.backgroundColor = "#1a4b77";
+            } else {
+                btnSubmit.disabled = true;
+                btnSubmit.style.backgroundColor = "#6a8caf";
+            }
+        }
+
+        window.onload = generateCaptcha;
+        document.getElementById("formDaftar").addEventListener("input", checkFormValidity);
+    </script>
+</body>
+</html>
